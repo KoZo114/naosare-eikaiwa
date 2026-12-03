@@ -131,13 +131,19 @@ ul.ls b{color:var(--red)}
   </div>
 </header>
 <nav aria-label="メニュー">
-  <a href="#practice">練習</a><a href="#recall">書き出し</a><a href="#list">一覧</a><a href="#log">記録</a><a href="#help">使い方・設定</a>
+  <a href="#practice">練習</a><a href="#speak">発音</a><a href="#recall">書き出し</a><a href="#list">一覧</a><a href="#log">記録</a><a href="#help">使い方・設定</a>
 </nav>
 <main>
   <section id="v-practice">
     <h2>見ないで、まず英語で言ってみる</h2>
     <p class="lead">選択肢は出ません。お手本と違えば×。その×が、言えるようになる近道です。</p>
     <div id="drill"></div>
+  </section>
+
+  <section id="v-speak" hidden>
+    <h2>聞いて、まねして言う</h2>
+    <p class="lead">お手本を聞いてから、マイクで言います。機械にお手本どおりの英語として聞き取られたら○。違う英語に聞こえたら×で、どの単語がずれたかが出ます。</p>
+    <div id="pr"></div>
   </section>
 
   <section id="v-recall" hidden>
@@ -199,6 +205,14 @@ ul.ls b{color:var(--red)}
       <p class="note">日本語キーボードのままだと、カタカナで入ってしまいます。英語キーボードがない場合は、設定 → 一般 → キーボード → キーボード → 新しいキーボードを追加 →「英語」。</p>
     </div>
 
+    <h3>発音チャレンジ</h3>
+    <ol>
+      <li>「発音」タブで、お手本をスピーカーで聞く。</li>
+      <li>「押して言う」を押して、まねして英語で言う。</li>
+      <li>音声認識がお手本と同じ英語に聞き取れば○。違う単語に聞こえたら×で、ずれた単語が赤で出ます（×は直された1回）。</li>
+    </ol>
+    <p class="note">これはネイティブの採点ではなく「機械に通じたか」の目安です。音声認識は前後の文脈で補うので、多少くずれても○になることがあり、雑音や小さい声だと×になることもあります。静かな場所で、ふつうの声の大きさで話してください。「一覧」の各フレーズの「言う」ボタンからも試せます。</p>
+
     <h3>英語の読み上げ</h3>
     <ul>
       <li>スピーカーのボタンで、お手本を英語で読み上げます。</li>
@@ -242,7 +256,7 @@ const BY={};BANK.forEach(c=>BY[c.id]=c);
 
 /* ---------- 保存 ---------- */
 const LS='naosare-gh.v1',DAY=864e5,IV=[0,1,3,7,14,30,60],IVT=['すぐ','明日','3日後','1週間後','2週間後','1か月後','2か月後'];
-const fresh=()=>({v:1,cards:{},days:{},log:[],alts:{},today:{date:'',ids:[],newN:0,bonus:0},set:{newPD:5,scenes:SC.map(s=>s.k),voice:'',rate:0.85,auto:1,goal:50},tut:0});
+const fresh=()=>({v:1,cards:{},days:{},log:[],alts:{},pron:{},today:{date:'',ids:[],newN:0,bonus:0},set:{newPD:5,scenes:SC.map(s=>s.k),voice:'',rate:0.85,auto:1,goal:50},tut:0});
 let S=fresh();
 try{const r=localStorage.getItem(LS);if(r){const o=JSON.parse(r);S=Object.assign(fresh(),o);S.set=Object.assign(fresh().set,o.set||{})}}catch(e){}
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
@@ -329,8 +343,8 @@ function prompt4(c,you){const others=answers(c).filter(a=>a!==c.en).slice(0,4);
 2. 言い方による違い（丁寧さ・カジュアルさ）があれば教えてください。
 3. 似た場面で使える例文を3つください。`}
 async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){try{const a=el('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}catch(_){return false}}}
-function aiPanel(holder,c,you){const old=holder.querySelector('.ai');if(old){old.remove();return}
-  const t=prompt4(c,you),p=el('div','ai'),m=el('div','note','コピー中…'),ta=el('textarea');ta.value=t;ta.readOnly=true;ta.setAttribute('aria-label','AIへの質問文');
+function aiPanel(holder,c,you,custom){const old=holder.querySelector('.ai');if(old){old.remove();return}
+  const t=custom||prompt4(c,you),p=el('div','ai'),m=el('div','note','コピー中…'),ta=el('textarea');ta.value=t;ta.readOnly=true;ta.setAttribute('aria-label','AIへの質問文');
   const ln=el('div','links');[['ChatGPT','https://chatgpt.com/'],['Gemini','https://gemini.google.com/'],['Claude','https://claude.ai/new']].forEach(([n,u])=>{const a=el('a','',n+' を開く');a.href=u;a.target='_blank';a.rel='noopener';ln.append(a)});
   p.append(m,ta,ln);holder.append(p);copy(t).then(ok=>{m.textContent=ok?'質問文をコピーしました。好きなAIを開いて貼り付けてください。':'下の文を長押しで全選択してコピーし、好きなAIに貼り付けてください。'})}
 function aiBtn(holder,c,you){const b=el('button','btn g s','AIに聞く');b.type='button';b.onclick=()=>aiPanel(holder,c,you);return b}
@@ -398,6 +412,58 @@ function showRes(c,j,you,st,ui,snap){const res=ui.res;res.textContent='';const d
       const st2=schedule(c,true);save();hero();showRes(c,{ok:true},you,st2,ui,snap);res.querySelector('.vd').textContent='○ 別解として登録しました'};r.append(fx)}
   d.append(r);res.append(d);if(+S.set.auto)say(j.ok?(norm(c.en)===norm(you)?c.en:you):j.target);nx.focus({preventScroll:true})}
 
+/* ---------- 発音チャレンジ ---------- */
+let pr=null,prPool='done',prRec=null;
+function prStop(){if(prRec){try{prRec.abort()}catch(e){}prRec=null}}
+function prList(){const done=BANK.filter(c=>S.cards[c.id]);return prPool==='done'&&done.length?done:BANK.filter(c=>S.set.scenes.includes(c.s))}
+function prNext(auto){const L=prList();let x=L[Math.floor(Math.random()*L.length)];if(L.length>1&&pr&&x.id===pr.id)x=L[(L.indexOf(x)+1)%L.length];pr=x;speakView(auto)}
+function speakView(auto){const b=$('pr');b.textContent='';S.pron=S.pron||{};
+  const top=el('div','chips');[['done','練習したフレーズから'],['all','すべてから']].forEach(([k,n])=>{const x=el('button','chip',n);x.setAttribute('aria-pressed',prPool===k);x.onclick=()=>{prPool=k;prNext(true)};top.append(x)});b.append(top);
+  if(prPool==='done'&&!Object.keys(S.cards).length)b.append(el('p','note','まだ練習したフレーズがないので、すべてから出しています。'));
+  if(!SR)b.append(el('p','ngg','このブラウザでは音声認識が使えません。iPhoneはSafari、パソコンはChromeで開いてください（LINEなどアプリの中では動きません）。'));
+  if(!pr){prNext(auto);return}
+  const c=pr,p=S.pron[c.id],s=el('div','slip'),tg=el('div','tag');tg.append(el('span','',SCN[c.s]||c.s),el('span','',p?`これまで ○${p.o} ×${p.n}`:'はじめて'));
+  const n=el('div','nat');n.style.fontSize='24px';n.style.margin='10px 0 2px';n.append(el('span','',c.en),spk(c.en));
+  const r=el('div','row'),mic=el('button','btn r');mic.type='button';mic.innerHTML=MIC.replace('<svg','<svg width="20" height="20" style="vertical-align:-4px;margin-right:6px"');mic.append(el('span','','押して言う'));
+  const sk=el('button','btn g s','ほかのフレーズ');sk.onclick=()=>{prStop();prNext(true)};
+  const msg=el('div','part'),heard=el('div','part'),res=el('div');mic.onclick=()=>prListen(c,mic,msg,heard,res);r.append(mic,sk);
+  s.append(tg,el('div','note',c.ja),n,r,msg,heard,res);b.append(s);if(auto)say(c.en)}
+function prListen(c,btn,msg,heard,res){
+  if(!SR){msg.textContent='このブラウザでは音声認識が使えません。';return}
+  if(prRec){try{prRec.stop()}catch(e){}return}
+  stopListen();if(TTS)speechSynthesis.cancel();
+  let r;try{r=new SR()}catch(e){msg.textContent='マイクを起動できませんでした。';return}
+  prRec=r;r.lang='en-US';r.interimResults=true;r.continuous=false;r.maxAlternatives=5;let last=null,err='';
+  const lab=btn.lastChild;
+  r.onstart=()=>{btn.classList.add('on');lab.textContent='聞いています…（押すと止まる）';msg.textContent='お手本をまねして、英語で言ってください';heard.textContent='';res.textContent=''};
+  r.onresult=e=>{last=e.results;let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;heard.textContent='聞こえた：'+t.trim()};
+  r.onerror=e=>{err=e.error;if(e.error!=='aborted')msg.textContent=recErr[e.error]||'うまく聞き取れませんでした（'+e.error+'）。'};
+  r.onend=()=>{btn.classList.remove('on');lab.textContent='押して言う';if(prRec===r)prRec=null;
+    if(err==='aborted')return;
+    if(!last||!last.length){if(!err)msg.textContent='聞き取れませんでした。もう一度押して、ふつうの声の大きさで話してください。';return}
+    msg.textContent='';heard.textContent='';prJudge(c,last,res)};
+  try{r.start()}catch(e){prRec=null;msg.textContent='マイクを起動できませんでした。もう一度押してください。'}}
+function prJudge(c,results,res){let K=1;for(let i=0;i<results.length;i++)K=Math.max(K,results[i].length);
+  const cands=[];for(let k=0;k<K;k++){let t='';for(let i=0;i<results.length;i++){const a=results[i][k]||results[i][0];if(a&&a.transcript)t+=(t?' ':'')+a.transcript.trim()}if(t&&!cands.includes(t))cands.push(t)}
+  if(!cands.length)return;const list=answers(c),ok=cands.find(t=>{const x=norm(t);return x&&list.some(a=>norm(a)===x)});
+  const p=S.pron[c.id]||(S.pron[c.id]={o:0,n:0});day().t++;res.textContent='';const d=el('div','res');let heard=ok;
+  if(ok){p.o++;d.append(el('div','vd ok','○ 通じました'),el('p','note','聞こえた：'+ok));if(cands.length>1&&cands[0]!==ok)d.append(el('p','alts','（ほかの聞き取り候補：'+cands.filter(x=>x!==ok).slice(0,2).join(' ／ ')+'）'))}
+  else{heard=cands[0];p.n++;day().c++;const j=judge(c,heard),tg=j.target||c.en;S.log.unshift({t:Date.now(),ja:'発音：'+c.ja,w:heard,r:c.en});S.log=S.log.slice(0,500);
+    d.append(el('div','vd ng','× 違う英語に聞こえました（直された +1）'));const g=el('div','cmp'),df=diff(heard,tg);g.append(el('span','','聞こえた'),el('span'),el('span','','お手本'),el('span'));g.children[1].append(df.you);g.children[3].append(df.target);d.append(g);
+    d.append(el('p','note','赤い単語のあたりが、別の音に聞こえています。お手本を聞き直して、そこだけゆっくりまねしてみてください。'))}
+  save();hero();
+  const r=el('div','row'),again=el('button','btn','もう一度言う'),nx=el('button','btn g','次のフレーズ');again.onclick=()=>speakView(true);nx.onclick=()=>prNext(true);
+  const q=ok?`英語の発音を練習しています。
+「${c.en}」（意味：${c.ja}）を、より自然に言うコツを教えてください。
+1. 強く言う単語と弱く言う単語
+2. つながって聞こえる音（リンキング）や消える音
+3. 日本人がやりがちなカタカナ発音の注意点`:`英語の発音を練習しています。
+「${c.en}」（意味：${c.ja}）と言ったら、音声認識に「${heard}」と聞き取られました。
+1. どの単語のどの音がずれていそうですか？
+2. 日本人が間違えやすいポイントと、口の形・舌の位置のコツを教えてください。
+3. 練習に使える、まぎらわしい単語のペア（例：right / light）があれば教えてください。`;
+  const ai=el('button','btn g s','AIに発音のコツを聞く');ai.onclick=()=>aiPanel(d,c,null,q);r.append(again,nx,ai);d.append(r);res.append(d)}
+
 /* ---------- 書き出し ---------- */
 function recall(){const b=$('rc');b.textContent='';roll();const ids=S.today.ids.filter(id=>BY[id]);
   if(!ids.length){b.append(el('p','empty','今日はまだ練習していません。練習タブで数問やってから、ここで書き出します。'));return}
@@ -421,7 +487,7 @@ function list(){const ch=$('lsc');ch.textContent='';[['all','すべて'],...SC.m
   const ul=$('lst');ul.textContent='';const items=BANK.filter(c=>lsF==='all'||c.s===lsF);let m=0;
   items.forEach(c=>{const st=S.cards[c.id],li=el('li','ph'),cls=!st?'':st.b>=3?'m':'l';if(cls==='m')m++;
     const j=el('div');j.append(el('span','dot '+cls),document.createTextNode(c.ja));const e=el('div','e'+(hideEn?' hide':''),c.en);if(hideEn){e.title='タップで表示';e.onclick=()=>e.classList.remove('hide')}
-    const bt=el('div','bt');bt.append(spk(c.en));const a=el('button','btn g s','AI');a.setAttribute('aria-label','AIに聞く');a.onclick=()=>aiPanel(li,c,null);bt.append(a);li.append(j,bt,e);ul.append(li)});
+    const bt=el('div','bt');bt.append(spk(c.en));const sp=el('button','btn g s','言う');sp.setAttribute('aria-label','発音チャレンジ');sp.onclick=()=>{pr=c;go('speak')};bt.append(sp);const a=el('button','btn g s','AI');a.setAttribute('aria-label','AIに聞く');a.onclick=()=>aiPanel(li,c,null);bt.append(a);li.append(j,bt,e);ul.append(li)});
   $('lsn').textContent=`${items.length}フレーズ ／ 赤：練習中　青：1週間以上覚えている`;$('hideEn').setAttribute('aria-pressed',hideEn);$('hideEn').textContent=hideEn?'英語を表示':'英語を隠す'}
 $('hideEn').onclick=()=>{hideEn=!hideEn;list()};
 
@@ -473,7 +539,7 @@ const STEPS=[
    const u=el('ul');['音が出ないときは、マナーモードを解除して音量を上げる','声は「使い方・設定」で変えられます。iPhoneは 設定 → アクセシビリティ → 読み上げコンテンツ → 声 → 英語 で、より自然な声をダウンロードできます'].forEach(t=>u.append(el('li','note',t)));p.append(u)}},
  {h:'わからないときは、自分のAIに聞く',b:p=>{p.append(el('p','','このアプリはAIを使わず、お手本と同じかどうかで判定します。だから正しい別の言い方でも×になることがあります。'));
    const u=el('ul');['答え合わせのあとの「AIに聞く」を押すと、質問文がコピーされます','ChatGPT・Gemini・Claudeなど、ふだんのAIに貼り付けるだけ','「自分の言い方でも通じる？」「なぜこの言い回し？」がわかります','AIに「通じる」と言われたら「合っていたので正解にする」で別解に登録。次から正解になります'].forEach(t=>u.append(el('li','',t)));p.append(u)}},
- {h:'毎日の進め方（10〜15分）',b:p=>{const o=el('ol');['練習：新しい5個＋復習','書き出し：最後に何も見ずに今日のフレーズを書く','記録：今週の「直された回数」を見る'].forEach(t=>o.append(el('li','',t)));p.append(o);
+ {h:'毎日の進め方（10〜15分）',b:p=>{const o=el('ol');['練習：新しい5個＋復習','発音：お手本を聞いてまねして言い、機械に通じるか試す','書き出し：最後に何も見ずに今日のフレーズを書く','記録：今週の「直された回数」を見る'].forEach(t=>o.append(el('li','',t)));p.append(o);
    p.append(el('p','','正解するほど、明日 → 3日後 → 1週間後…と忘れかけたころに出てきます。×が多い日ほど、ちゃんと練習できた日です。'));
    p.append(el('p','note','記録はこの端末のブラウザに保存されます。この説明は「使い方・設定」からいつでも見られます。'))}}
 ];
@@ -488,11 +554,11 @@ $('openTut').onclick=()=>{tStep=0;tut()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('tut').hidden)tut(false)});
 
 /* ---------- 画面切り替え ---------- */
-const V=['practice','recall','list','log','help'];
+const V=['practice','speak','recall','list','log','help'];
 function go(v){if(location.hash==='#'+v)route();else location.hash=v}
-function route(){stopListen();const h=location.hash.slice(1),v=V.includes(h)?h:'practice';
+function route(){stopListen();prStop();const h=location.hash.slice(1),v=V.includes(h)?h:'practice';
   V.forEach(k=>{$('v-'+k).hidden=k!==v;document.querySelector(`nav a[href="#${k}"]`).toggleAttribute('aria-current',k===v)});
-  if(v==='recall')recall();if(v==='list')list();if(v==='log')logv();if(v==='help')settings();window.scrollTo(0,0)}
+  if(v==='speak')speakView(false);if(v==='recall')recall();if(v==='list')list();if(v==='log')logv();if(v==='help')settings();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 if(!BANK.length)$('drill').append(el('p','empty','phrases.js が読み込めていません。index.html と同じ場所に phrases.js を置いてください。'));
 else{buildQ();next()}
