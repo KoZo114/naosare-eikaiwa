@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d4f73">
+<title>直され英会話</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 正直なコーチ。褒めすぎない、突き放さない。短い日本語。
+   IDEA: 赤ペンで直された回数を「正」の字で数える練習帳。
+   PICTURE: 海色の帯に、今日の「正」の字と大きな直され回数。
+   COLOUR and TYPE: 大西洋の青、白、添削の赤ペン。Zen Kaku Gothic New + Inter Tight。
+   LAYOUT: 上に集計、下にタブ（練習・書き出し・一覧・記録・使い方）。スマホは縦一列。 */
+:root{color-scheme:light dark;--bg:#fff;--ink:#14212b;--sea:#0d4f73;--red:#d93a2b;--mut:#5b6b77;--line:#dfe6eb;--card:#f3f7f9;--ok:#0d6d9e}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1720;--ink:#e9f0f4;--sea:#0f3b56;--red:#ff6b5c;--mut:#9db0bd;--line:#22343f;--card:#12222d;--ok:#6cc4f0}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+button,textarea,input,select{font:inherit;color:inherit}
+a{color:var(--ok)}
+.hero{background:var(--sea);color:#fff;padding:max(18px,env(safe-area-inset-top)) max(5vw,16px) 20px}
+.brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin:0 0 14px}
+.brand h1{font-size:22px;font-weight:900;margin:0}
+.brand p{margin:0;font-size:14px;opacity:.8}
+.hg{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,220px);gap:14px 28px;align-items:end;max-width:1240px}
+.cnt .big{font:300 clamp(60px,13vw,104px)/.9 "Inter Tight",sans-serif;display:block}
+.cnt span:last-child{font-size:14px;opacity:.85}
+#tally{width:100%;height:90px;display:block}
+.wk{font-size:13px}
+.bars{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;height:56px;align-items:end;margin-bottom:4px}
+.bars i{display:block;background:rgba(255,255,255,.35);border-radius:3px 3px 0 0;min-height:3px}
+.bars i.now{background:#fff}
+.wkl{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;opacity:.75;font-size:11px}
+.wk b{font:700 18px "Inter Tight",sans-serif}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:2px;padding:6px max(4vw,8px);overflow-x:auto}
+nav a{flex:none;padding:10px 14px;border-radius:999px;text-decoration:none;color:var(--mut);font-weight:700;min-height:44px}
+nav a[aria-current]{background:var(--ink);color:var(--bg)}
+main{max-width:760px;margin:0 auto;padding:22px max(5vw,16px) 90px}
+h2{font-size:24px;line-height:1.25;margin:0 0 6px;text-wrap:balance}
+h3{font-size:18px;margin:26px 0 8px}
+.lead{color:var(--mut);margin:0 0 18px;font-size:15px}
+.slip{background:var(--card);border-radius:14px;padding:18px;border:1px solid var(--line)}
+.tag{font-size:13px;color:var(--mut);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ja{font-size:22px;font-weight:700;margin:8px 0 14px;line-height:1.4}
+textarea{width:100%;min-height:84px;border:2px solid var(--line);border-radius:10px;padding:12px;font-size:17px;background:var(--bg);resize:vertical}
+select,input[type=number]{min-height:44px;font-size:16px;padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);max-width:100%}
+textarea:focus,select:focus,input:focus,button:focus-visible,nav a:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.btn{min-height:44px;padding:10px 18px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
+.btn.g{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.r{background:var(--red);border-color:var(--red);color:#fff}
+.btn.s{min-height:38px;padding:6px 12px;font-size:14px}
+.btn[disabled]{opacity:.5}
+.mic{width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:transparent;cursor:pointer;display:grid;place-items:center;flex:none}
+.mic.on{background:var(--red);border-color:var(--red);color:#fff;animation:pulse 1.2s infinite}
+.mic svg{width:22px;height:22px}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(217,58,43,.2)}}
+.part{font-size:14px;color:var(--mut);min-height:1.2em;margin-top:4px}
+.res{margin-top:16px;border-top:2px dashed var(--line);padding-top:14px}
+.vd{font-weight:900;font-size:19px}
+.vd.ok{color:var(--ok)}.vd.ng{color:var(--red)}
+.cmp{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:6px 10px;margin:10px 0;font-size:18px;align-items:baseline}
+.cmp>span:nth-child(odd){font-size:13px;color:var(--mut)}
+.cmp s{color:var(--red);text-decoration-thickness:2px}
+.cmp b{color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent);border-radius:4px;padding:0 2px}
+.nat{display:flex;gap:10px;align-items:center;font-size:19px;font-weight:700;margin:6px 0}
+.spk{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:transparent;cursor:pointer;display:grid;place-items:center;color:var(--ink)}
+.spk svg{width:18px;height:18px}
+.note{font-size:14px;color:var(--mut)}
+.alts{font-size:14px;color:var(--mut);margin:4px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{background:var(--sea);color:#fff;border-color:var(--sea)}
+.ai{margin-top:12px;padding:14px;border-radius:12px;border:2px solid var(--line);background:var(--bg)}
+.ai textarea{font-size:14px;min-height:120px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.links a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:700;font-size:14px}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 18px}
+.stat div{background:var(--card);border-radius:12px;padding:12px}
+.stat b{display:block;font:700 clamp(24px,6vw,32px) "Inter Tight",sans-serif}
+.stat span{font-size:13px;color:var(--mut)}
+ul.ls{list-style:none;margin:0;padding:0}
+ul.ls li{padding:10px 0;border-bottom:1px solid var(--line)}
+ul.ls time{font-size:12px;color:var(--mut);display:block}
+ul.ls s{color:var(--mut);text-decoration-color:var(--red);text-decoration-thickness:2px}
+ul.ls b{color:var(--red)}
+.ph{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}
+.ph .e{font-weight:700}
+.ph .e.hide{color:transparent;background:var(--card);border-radius:6px;user-select:none}
+.ph .bt{grid-row:1/3;grid-column:2;display:flex;gap:6px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--line);vertical-align:middle}
+.dot.l{background:var(--red)}.dot.m{background:var(--ok)}
+.gone{color:var(--red)}
+.empty{padding:24px 0;color:var(--mut)}
+.guide ol,.guide ul{padding-left:1.3em;margin:6px 0}
+.guide li{margin:4px 0}
+.box{background:var(--card);border-radius:12px;padding:14px 16px;margin:10px 0}
+.set{display:grid;gap:14px}
+.set label{display:block;font-weight:700;margin-bottom:4px}
+.scs{display:flex;flex-wrap:wrap;gap:6px}
+/* チュートリアル */
+.tut{position:fixed;inset:0;z-index:20;background:rgba(5,20,30,.55);display:grid;place-items:end center;padding:0}
+.tut .pn{background:var(--bg);width:min(620px,100%);max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:22px max(5vw,18px) max(22px,env(safe-area-inset-bottom))}
+@media(min-width:700px){.tut{place-items:center}.tut .pn{border-radius:18px}}
+.tut h2{font-size:22px}
+.dots{display:flex;gap:6px;margin-bottom:12px}
+.dots i{width:22px;height:5px;border-radius:3px;background:var(--line)}
+.dots i.on{background:var(--sea)}
+.tnav{display:flex;justify-content:space-between;gap:8px;margin-top:18px;flex-wrap:wrap}
+.okk{color:var(--ok);font-weight:700}.ngg{color:var(--red);font-weight:700}
+@media(max-width:600px){.hg{grid-template-columns:auto minmax(0,1fr)}.wk{grid-column:1/-1}.ja{font-size:20px}.cmp{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@keyframes draw{from{stroke-dashoffset:40}to{stroke-dashoffset:0}}
+.newst{stroke-dasharray:40;animation:draw .5s ease-out}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="brand"><h1>直され英会話</h1><p>勉強した時間ではなく、直された回数を数える</p></div>
+  <div class="hg">
+    <div class="cnt"><span class="big" id="cNum">0</span><span>今日 直された回数</span></div>
+    <svg id="tally" aria-hidden="true"></svg>
+    <div class="wk">
+      <div class="bars" id="bars"></div>
+      <div class="wkl" id="wkl"></div>
+      <div style="margin-top:8px">今週 <b id="wkN">0</b> / 目標 <span id="wkG">50</span>回　試した <span id="tryN">0</span>回</div>
+    </div>
+  </div>
+</header>
+<nav aria-label="メニュー">
+  <a href="#practice">練習</a><a href="#recall">書き出し</a><a href="#list">一覧</a><a href="#log">記録</a><a href="#help">使い方・設定</a>
+</nav>
+<main>
+  <section id="v-practice">
+    <h2>見ないで、まず英語で言ってみる</h2>
+    <p class="lead">選択肢は出ません。お手本と違えば×。その×が、言えるようになる近道です。</p>
+    <div id="drill"></div>
+  </section>
+
+  <section id="v-recall" hidden>
+    <h2>閉じて、覚えている英語を全部書く</h2>
+    <p class="lead">今日練習したフレーズを、何も見ずに書き出します。出てこなかったものが明日の練習です。</p>
+    <div id="rc"></div>
+  </section>
+
+  <section id="v-list" hidden>
+    <h2>フレーズ一覧</h2>
+    <p class="lead">聞き流しや見直しに。英語を隠して、口に出してからタップで確認もできます。</p>
+    <div class="chips" id="lsc"></div>
+    <div class="row" style="margin:0 0 10px"><button class="btn g s" id="hideEn" aria-pressed="false">英語を隠す</button><span class="note" id="lsn"></span></div>
+    <ul class="ls" id="lst"></ul>
+  </section>
+
+  <section id="v-log" hidden>
+    <h2>直された記録</h2>
+    <p class="lead">時間ではなく、この数を増やします。1週間で十数回なら、見ていただけかもしれません。</p>
+    <div class="stat" id="st"></div>
+    <ul class="ls" id="lg"></ul>
+    <div class="row"><button class="btn g" id="more" hidden>もっと見る</button></div>
+  </section>
+
+  <section id="v-help" hidden class="guide">
+    <h2>使い方・設定</h2>
+    <div class="row" style="margin:0 0 6px"><button class="btn" id="openTut">チュートリアルをもう一度見る</button></div>
+
+    <h3>毎日の進め方（10〜15分）</h3>
+    <ol>
+      <li><b>練習</b>：新しいフレーズ5個＋その日の復習。日本語を見て、見ないで英語を書くか言う。</li>
+      <li><b>答え合わせ</b>：お手本と違えば×。違った単語が赤で出ます。×は「直された1回」。</li>
+      <li><b>書き出し</b>：最後に何も見ずに、今日のフレーズを全部書く。出なかったものは明日また出ます。</li>
+      <li><b>記録</b>：週の「直された回数」を見る。時間ではなくこの数を増やす。</li>
+    </ol>
+    <p class="note">復習は、正解するたびに 明日 → 3日後 → 1週間後 → 2週間後 → 1か月後 と間隔が伸びます。×だと翌日に戻ります。出る順番はわざと場面を混ぜています。</p>
+
+    <h3>声で答える（iPhoneのSafari推奨）</h3>
+    <div class="box">
+      <b>方法1：ページのマイクボタン</b>
+      <ol>
+        <li>入力欄の横のマイクを押して、英語で話す。話し終わると自動で止まります。</li>
+        <li>初回は「マイク」と「音声認識」の許可が出るので「許可」。</li>
+      </ol>
+      <b>うまく動かないとき</b>
+      <ul>
+        <li>LINEやInstagramの中で開いていると動きません。右下のメニューなどから「Safariで開く」。</li>
+        <li>設定 → 一般 → キーボード →「音声入力」をオン。</li>
+        <li>設定 → アプリ → Safari →「マイク」を「確認」か「許可」に（iOS 17以前は 設定 → Safari → マイク）。</li>
+        <li>アドレスバー左の「ぁあ」→ Webサイトの設定 → マイク →「許可」。</li>
+      </ul>
+    </div>
+    <div class="box">
+      <b>方法2：キーボードの音声入力（いちばん確実）</b>
+      <ol>
+        <li>入力欄をタップして、キーボードの地球儀マークで<b>英語キーボード</b>に切り替える。</li>
+        <li>キーボードのマイクを押して英語で話す。</li>
+      </ol>
+      <p class="note">日本語キーボードのままだと、カタカナで入ってしまいます。英語キーボードがない場合は、設定 → 一般 → キーボード → キーボード → 新しいキーボードを追加 →「英語」。</p>
+    </div>
+
+    <h3>英語の読み上げ</h3>
+    <ul>
+      <li>スピーカーのボタンで、お手本を英語で読み上げます。</li>
+      <li>音が出ないとき：マナーモードを解除し、音量を上げる。</li>
+      <li>声をもっと自然にするには：設定 → アクセシビリティ → 読み上げコンテンツ → 声 → 英語 から「拡張」や「プレミアム」の声をダウンロードして、下の設定で選ぶ。</li>
+    </ul>
+
+    <h3>わからないときは、自分のAIに聞く</h3>
+    <p>答え合わせのあとに出る「AIに聞く」を押すと、質問文がコピーされます。ChatGPT・Gemini・Claudeなど、ふだん使っているAIに貼り付けて聞いてください。「自分の言い方でも通じる？」「なぜこの言い回し？」がわかります。</p>
+    <p class="note">AIに「通じる」と言われたら、×の画面の「合っていたので正解にする」を押すと、その言い方が別解として登録されます。次からは正解になります。</p>
+
+    <h3>設定</h3>
+    <div class="set">
+      <div><label for="sNew">1日の新しいフレーズ数</label><select id="sNew"><option>3</option><option>5</option><option>10</option><option>15</option></select></div>
+      <div><label>出す場面</label><div class="scs" id="sScn"></div></div>
+      <div><label for="sVoice">読み上げの声</label><select id="sVoice"><option value="">おまかせ</option></select> <button class="btn g s" id="tVoice">試す</button></div>
+      <div><label for="sRate">読み上げの速さ</label><select id="sRate"><option value="0.7">ゆっくり</option><option value="0.85">少しゆっくり</option><option value="1">ふつう</option></select></div>
+      <div><label for="sAuto">答え合わせのあと自動で読み上げる</label><select id="sAuto"><option value="1">する</option><option value="0">しない</option></select></div>
+      <div><label for="sGoal">今週の目標（直された回数）</label><input id="sGoal" type="number" min="5" max="500" step="5" style="width:110px"></div>
+    </div>
+
+    <h3>記録のバックアップ</h3>
+    <p class="note">記録はこの端末のブラウザに保存されます。機種変更やブラウザのデータ削除の前に、ファイルに書き出しておいてください。</p>
+    <div class="row"><button class="btn g" id="exp">ファイルに書き出す</button><label class="btn g" for="imp" style="display:inline-flex;align-items:center">ファイルから読み込む</label><input id="imp" type="file" accept=".json,application/json" hidden></div>
+    <p class="note" id="bkMsg"></p>
+    <div class="row"><button class="btn g" id="reset">記録をすべて消す</button></div>
+  </section>
+</main>
+
+<div class="tut" id="tut" hidden role="dialog" aria-modal="true" aria-labelledby="tutH"><div class="pn" id="tutP"></div></div>
+
+<script src="phrases.js"></script>
+<script>
+{
+/* ---------- データ ---------- */
+const SC=window.SCENES||[],SCN={};SC.forEach(s=>SCN[s.k]=s.n);
+const hash=s=>{let h=5381;for(const c of s)h=(h*33+c.charCodeAt(0))>>>0;return h.toString(36)};
+const BANK=[];{let sc='';(window.PHRASES_RAW||'').split('\n').forEach(l=>{l=l.trim();if(!l)return;if(l[0]==='#'){sc=l.slice(1).trim();return}
+  const p=l.split('|').map(x=>x.trim()).filter(Boolean);if(p.length<2||!sc)return;BANK.push({id:hash(p[1]),s:sc,ja:p[0],en:p[1],alt:p.slice(2)})})}
+const BY={};BANK.forEach(c=>BY[c.id]=c);
+
+/* ---------- 保存 ---------- */
+const LS='naosare-gh.v1',DAY=864e5,IV=[0,1,3,7,14,30,60],IVT=['すぐ','明日','3日後','1週間後','2週間後','1か月後','2か月後'];
+const fresh=()=>({v:1,cards:{},days:{},log:[],alts:{},today:{date:'',ids:[],newN:0,bonus:0},set:{newPD:5,scenes:SC.map(s=>s.k),voice:'',rate:0.85,auto:1,goal:50},tut:0});
+let S=fresh();
+try{const r=localStorage.getItem(LS);if(r){const o=JSON.parse(r);S=Object.assign(fresh(),o);S.set=Object.assign(fresh().set,o.set||{})}}catch(e){}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const sod=(t=Date.now())=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
+const dk=(t=Date.now())=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function roll(){const k=dk();if(S.today.date!==k)S.today={date:k,ids:[],newN:0,bonus:0}}
+const day=(k=dk())=>S.days[k]||(S.days[k]={c:0,t:0});
+roll();
+
+/* ---------- 判定 ---------- */
+const NUM=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
+function norm(s){s=' '+String(s).toLowerCase().replace(/[’‘`´]/g,"'")+' ';
+  s=s.replace(/(\d{1,2}):00/g,'$1').replace(/\b(\d{1,2})\b/g,(m,n)=>NUM[+n]||n)
+   .replace(/\bwi-?\s?fi\b/g,'wifi').replace(/\be-mail\b/g,'email').replace(/\bco-?\s?workers?\b/g,m=>m.replace(/[-\s]/g,''))
+   .replace(/\bcheck-?out\b/g,'check out').replace(/\bcheck-?in\b/g,'check in').replace(/\bstomach ache\b/g,'stomachache')
+   .replace(/\bok\b/g,'okay').replace(/\balright\b/g,'all right').replace(/\bgonna\b/g,'going to').replace(/\bwanna\b/g,'want to').replace(/\bgotta\b/g,'got to')
+   .replace(/\b(im|ive|youre|theyre|dont|doesnt|didnt|isnt|arent|wasnt|werent|cant|couldnt|wouldnt|shouldnt|havent|hasnt|lets|whats|thats|wheres|hows|whos|theres|heres|its|youve|youll|theyll|itll|thatll|weve|ill(?= (?:be|call|check|take|have|get|let|tell|text|send|try|think|finish|head|go|just|message|contact|eat|relax|give|do|see|look)\b))\b/g,m=>({im:"i'm",ive:"i've",youre:"you're",theyre:"they're",lets:"let's",whats:"what's",thats:"that's",wheres:"where's",hows:"how's",whos:"who's",theres:"there's",heres:"here's",its:"it's",youve:"you've",youll:"you'll",theyll:"they'll",itll:"it'll",thatll:"that'll",weve:"we've",ill:"i'll"}[m]||m.replace(/nt$/,"n't")))
+   .replace(/\bwon't\b/g,'will not').replace(/\bcan't\b/g,'can not').replace(/\bcannot\b/g,'can not').replace(/\blet's\b/g,'let us')
+   .replace(/n't\b/g,' not').replace(/'m\b/g,' am').replace(/'re\b/g,' are').replace(/'ve\b/g,' have').replace(/'ll\b/g,' will').replace(/'d\b/g,' would').replace(/'s\b/g,' is')
+   .replace(/-/g,' ').replace(/[^a-z0-9 ]/g,' ').replace(/\bplease\b/g,' ');
+  return s.replace(/\s+/g,' ').trim()}
+const words=s=>{const n=norm(s);return n?n.split(' '):[]};
+const answers=c=>[c.en,...c.alt,...(S.alts[c.id]||[])];
+function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+function judge(c,you){const yn=norm(you),list=answers(c);if(yn&&list.some(a=>norm(a)===yn))return{ok:true};
+  const yw=words(you);let best=list[0],bd=1e9;list.forEach(a=>{const v=lev(yw,words(a));if(v<bd){bd=v;best=a}});return{ok:false,target:best,dist:bd}}
+/* 表示用の単語ごとの差分 */
+function toks(s){return String(s).split(/\s+/).filter(Boolean).map(t=>({t,w:words(t)}))}
+function diff(you,target){const A=toks(you),B=toks(target),a=[],b=[];A.forEach((x,i)=>x.w.forEach(w=>a.push({w,i})));B.forEach((x,i)=>x.w.forEach(w=>b.push({w,i})));
+  const L=Array.from({length:a.length+1},()=>new Array(b.length+1).fill(0));
+  for(let i=a.length-1;i>=0;i--)for(let j=b.length-1;j>=0;j--)L[i][j]=a[i].w===b[j].w?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  const ma=new Set(),mb=new Set();let i=0,j=0;while(i<a.length&&j<b.length){if(a[i].w===b[j].w){ma.add(i);mb.add(j);i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
+  const badA=new Set(),badB=new Set();a.forEach((x,k)=>{if(!ma.has(k))badA.add(x.i)});b.forEach((x,k)=>{if(!mb.has(k))badB.add(x.i)});
+  const out=(T,bad,tag)=>{const f=document.createDocumentFragment();T.forEach((x,k)=>{if(k)f.append(' ');f.append(bad.has(k)?el(tag,'',x.t):x.t)});return f};
+  return{you:out(A,badA,'s'),target:out(B,badB,'b')}}
+
+/* ---------- 読み上げ（Safari対応） ---------- */
+const TTS='speechSynthesis' in window;let voices=[];
+function loadV(){if(!TTS)return;voices=speechSynthesis.getVoices().filter(v=>/^en([-_]|$)/i.test(v.lang));fillVoices()}
+if(TTS){loadV();speechSynthesis.addEventListener?.('voiceschanged',loadV);speechSynthesis.onvoiceschanged=loadV;setTimeout(loadV,800)}
+function pickV(){if(S.set.voice){const v=voices.find(v=>v.voiceURI===S.set.voice||v.name===S.set.voice);if(v)return v}
+  const us=voices.filter(v=>/en[-_]US/i.test(v.lang));const pref=['Samantha','Ava','Allison','Susan','Zoe','Nicky','Google US English','Microsoft Aria','Microsoft Jenny'];
+  for(const p of pref){const v=us.find(v=>v.name.includes(p));if(v)return v}return us[0]||voices[0]||null}
+function say(text){if(!TTS)return;try{stopListen();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';const v=pickV();if(v){u.voice=v;u.lang=v.lang}u.rate=+S.set.rate||.85;speechSynthesis.speak(u)}catch(e){}}
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>';
+function spk(t){const b=el('button','spk');b.type='button';b.innerHTML=SPK;b.setAttribute('aria-label','英語を聞く');b.onclick=()=>say(t);if(!TTS)b.hidden=true;return b}
+
+/* ---------- 音声入力（Safari対応） ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,recBtn=null;
+const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const recErr={'not-allowed':'マイクが許可されていません。「使い方・設定」の「うまく動かないとき」を見てください。','service-not-allowed':'音声認識が使えない設定です。設定 → 一般 → キーボード →「音声入力」をオンにしてください。','no-speech':'声が聞き取れませんでした。もう一度押して、はっきり話してください。','audio-capture':'マイクが見つかりません。','network':'ネットにつながっていないため聞き取れません。'};
+function stopListen(){if(rec){try{rec.stop()}catch(e){}}}
+function listen(ta,btn,msg){
+  if(!SR){msg.textContent='このブラウザではマイクボタンが使えません。キーボードを英語にして、キーボードのマイクで話してください。';return}
+  if(rec){stopListen();return}
+  if(TTS)speechSynthesis.cancel();
+  const base=ta.value.trim();let r;try{r=new SR()}catch(e){msg.textContent='マイクを起動できませんでした。';return}
+  rec=r;recBtn=btn;r.lang='en-US';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+  r.onstart=()=>{btn.classList.add('on');msg.textContent='聞いています… 英語で話してください（もう一度押すと止まります）'};
+  r.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;ta.value=(base+' '+t.trim()).trim()};
+  r.onerror=e=>{if(e.error!=='aborted')msg.textContent=recErr[e.error]||'うまく聞き取れませんでした（'+e.error+'）。'};
+  r.onend=()=>{btn.classList.remove('on');if(rec===r){rec=null;recBtn=null}if(/聞いています/.test(msg.textContent))msg.textContent=ta.value?'':'聞き取れませんでした。もう一度どうぞ。'};
+  try{r.start()}catch(e){rec=null;btn.classList.remove('on');msg.textContent='マイクを起動できませんでした。もう一度押してください。'}}
+function micBtn(ta,msg){const b=el('button','mic');b.type='button';b.innerHTML=MIC;b.setAttribute('aria-label','英語を声で入力');b.onclick=()=>listen(ta,b,msg);return b}
+
+/* ---------- 自分のAIに聞く ---------- */
+function prompt4(c,you){const others=answers(c).filter(a=>a!==c.en).slice(0,4);
+  return you!=null?`英会話の練習をしています。
+言いたいこと：「${c.ja}」
+私の英語：${you||'（思いつきませんでした）'}
+お手本：${c.en}${others.length?`
+ほかの言い方：${others.join(' / ')}`:''}
+
+1. 私の言い方でも、ネイティブに自然に通じますか？
+2. お手本との違いと、その理由をわかりやすく教えてください。
+3. お手本がこの言い回しになる理由と、似た場面で使える言い方を教えてください。`:`英会話の練習をしています。
+「${c.ja}」を英語で「${c.en}」と言うそうです。${others.length?`
+ほかの言い方：${others.join(' / ')}`:''}
+
+1. なぜこの言い回しになるのか、単語ごとにわかりやすく教えてください。
+2. 言い方による違い（丁寧さ・カジュアルさ）があれば教えてください。
+3. 似た場面で使える例文を3つください。`}
+async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){try{const a=el('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}catch(_){return false}}}
+function aiPanel(holder,c,you){const old=holder.querySelector('.ai');if(old){old.remove();return}
+  const t=prompt4(c,you),p=el('div','ai'),m=el('div','note','コピー中…'),ta=el('textarea');ta.value=t;ta.readOnly=true;ta.setAttribute('aria-label','AIへの質問文');
+  const ln=el('div','links');[['ChatGPT','https://chatgpt.com/'],['Gemini','https://gemini.google.com/'],['Claude','https://claude.ai/new']].forEach(([n,u])=>{const a=el('a','',n+' を開く');a.href=u;a.target='_blank';a.rel='noopener';ln.append(a)});
+  p.append(m,ta,ln);holder.append(p);copy(t).then(ok=>{m.textContent=ok?'質問文をコピーしました。好きなAIを開いて貼り付けてください。':'下の文を長押しで全選択してコピーし、好きなAIに貼り付けてください。'})}
+function aiBtn(holder,c,you){const b=el('button','btn g s','AIに聞く');b.type='button';b.onclick=()=>aiPanel(holder,c,you);return b}
+
+/* ---------- 集計（ヒーロー） ---------- */
+const ST=[[6,6,34,6],[20,6,20,34],[20,19,31,19],[10,19,10,34],[4,34,36,34]];let lastC=-1;
+function hero(){roll();const c=day().c;$('cNum').textContent=c;$('tryN').textContent=day().t;
+  const s=$('tally'),W=s.clientWidth||300,H=90,sz=Math.min(60,(W-20)/4.6),max=20,show=Math.min(c,max),nw=c!==lastC&&lastC>=0;let h='';
+  for(let i=0;i<show;i++){const g=Math.floor(i/5),[x1,y1,x2,y2]=ST[i%5],k=sz/40,ox=g*sz*1.15,oy=(H-sz)/2,last=i===show-1&&nw;
+    h+=`<line x1="${ox+x1*k}" y1="${oy+y1*k}" x2="${ox+x2*k}" y2="${oy+y2*k}" stroke="${last?'#ff8a7d':'#fff'}" stroke-width="${Math.max(3,sz/11)}" stroke-linecap="round" class="${last?'newst':''}"/>`}
+  if(c>max)h+=`<text x="${4*sz*1.15}" y="${H/2+8}" fill="#fff" font-size="22" font-family="Inter Tight">+${c-max}</text>`;
+  if(!c)h=`<text x="0" y="${H/2+6}" fill="rgba(255,255,255,.7)" font-size="15">まだ0回。間違えに行こう</text>`;
+  s.innerHTML=h;lastC=c;
+  const now=sod(),ds=[];for(let i=6;i>=0;i--){const t=now-i*DAY;ds.push({k:dk(t),w:'日月火水木金土'[new Date(t).getDay()]})}
+  const vals=ds.map(d=>(S.days[d.k]||{c:0}).c),mx=Math.max(5,...vals);
+  $('bars').innerHTML=vals.map((v,i)=>`<i class="${i===6?'now':''}" style="height:${v/mx*100}%"></i>`).join('');
+  $('wkl').innerHTML=ds.map(d=>`<span>${d.w}</span>`).join('');$('wkN').textContent=vals.reduce((a,b)=>a+b,0);$('wkG').textContent=S.set.goal}
+new ResizeObserver(()=>hero()).observe($('tally'));
+
+/* ---------- 練習 ---------- */
+let Q=[],cur=null,reQ=new Set();
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function buildQ(){roll();const now=Date.now(),on=new Set(S.set.scenes);const due=BANK.filter(c=>S.cards[c.id]&&S.cards[c.id].d<=now);
+  const by={};BANK.filter(c=>!S.cards[c.id]&&on.has(c.s)).forEach(c=>(by[c.s]=by[c.s]||[]).push(c));
+  const rr=[];let go=true;while(go){go=false;for(const k in by){const x=by[k].shift();if(x){rr.push(x);go=true}}}
+  Q=shuffle([...due,...rr.slice(0,Math.max(0,+S.set.newPD+S.today.bonus-S.today.newN))])}
+function next(){cur=Q.shift()||null;drill()}
+function drill(){const box=$('drill');box.textContent='';
+  if(!cur){const d=el('div','slip'),seen=Object.keys(S.cards).length;
+    d.append(el('div','ja','今日の分はここまで'),el('p','note',`今日の練習 ${S.today.ids.length}フレーズ ／ 始めたフレーズ ${seen} / ${BANK.length}`));
+    const r=el('div','row'),b1=el('button','btn','閉じて書き出す'),b2=el('button','btn g','新しいフレーズを5つ追加');
+    b1.onclick=()=>go('recall');b2.onclick=()=>{S.today.bonus+=5;save();buildQ();next()};if(seen>=BANK.length)b2.hidden=true;r.append(b1,b2);d.append(r);box.append(d);return}
+  const c=cur,st=S.cards[c.id],s=el('div','slip'),tg=el('div','tag');
+  tg.append(el('span','',SCN[c.s]||c.s),el('span','',(st?'復習':'はじめて')+`　残り${Q.length+1}`));
+  const ta=el('textarea');ta.placeholder='英語で書く（またはマイクで話す）';ta.setAttribute('aria-label','あなたの英語');ta.autocapitalize='off';ta.autocomplete='off';ta.spellcheck=false;ta.setAttribute('autocorrect','off');
+  const msg=el('div','part'),r=el('div','row'),chk=el('button','btn','答え合わせ'),hint=el('button','btn g s','ヒント'),idk=el('button','btn g s','わからない');
+  hint.onclick=()=>{const w=c.en.split(' ');hint.textContent='ヒント：'+w.slice(0,Math.min(2,w.length-1)||1).join(' ')+' …';hint.disabled=true};
+  r.append(chk,micBtn(ta,msg),hint,idk);const res=el('div');s.append(tg,el('div','ja',c.ja),ta,msg,r,res);box.append(s);
+  ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();chk.click()}});
+  const run=you=>{stopListen();day().t++;const j=judge(c,you);finish(c,j,you,{res,r,ta})};
+  chk.onclick=()=>{const you=ta.value.trim();if(!you){msg.textContent='白紙でいいので、まず自分で言ってみる。わからなければ「わからない」を押す。';ta.focus();return}run(you)};
+  idk.onclick=()=>run('')}
+function schedule(c,ok){const old=S.cards[c.id],st=old?{...old}:{b:0,d:0,n:0,m:0};if(!old)S.today.newN++;
+  if(ok)st.b=Math.min(st.b+1,6);else{st.b=0;st.m++}st.d=sod()+Math.max(1,IV[st.b])*DAY;st.n++;S.cards[c.id]=st;
+  if(!S.today.ids.includes(c.id))S.today.ids.push(c.id);return st}
+function finish(c,j,you,ui){const snap={card:S.cards[c.id]?{...S.cards[c.id]}:null,newN:S.today.newN,c:day().c,log:S.log.length,ids:S.today.ids.slice()};
+  const st=schedule(c,j.ok);if(!j.ok){day().c++;S.log.unshift({t:Date.now(),ja:c.ja,w:you||'（わからない）',r:c.en});S.log=S.log.slice(0,500);
+    if(!reQ.has(c.id)){reQ.add(c.id);Q.splice(Math.min(3,Q.length),0,c)}}
+  save();hero();ui.r.hidden=true;ui.ta.readOnly=true;showRes(c,j,you,st,ui,snap)}
+function showRes(c,j,you,st,ui,snap){const res=ui.res;res.textContent='';const d=el('div','res');
+  if(j.ok){d.append(el('div','vd ok','○ 正解'));const n=el('div','nat');n.append(el('span','',c.en),spk(c.en));d.append(n);
+    const others=answers(c).filter(a=>norm(a)!==norm(you)&&a!==c.en).slice(0,3);if(norm(c.en)!==norm(you))d.firstChild.textContent='○ 正解（その言い方も登録済み）';
+    if(others.length)d.append(el('p','alts','ほかにも：'+others.join(' ／ ')))}
+  else{d.append(el('div','vd ng',you?(j.dist<=1?'× 惜しい！あと1語（直された +1）':'× お手本と違います（直された +1）'):'× 答えを見て覚える（直された +1）'));
+    const g=el('div','cmp');if(you){const df=diff(you,j.target);g.append(el('span','','あなた'),el('span'));g.lastChild.append(df.you);g.append(el('span','','お手本'),el('span'));g.lastChild.append(df.target)}
+    else g.append(el('span','','お手本'),el('span','',c.en));d.append(g);
+    const n=el('div','nat');n.style.fontSize='16px';n.style.fontWeight='500';n.append(el('span','','聞いてみる：'+j.target),spk(j.target));d.append(n);
+    if(j.target!==c.en)d.append(el('p','alts','いちばん基本の言い方：'+c.en))}
+  d.append(el('p','note',j.ok?'次の復習：'+IVT[st.b]:'このあともう一度出ます。次の復習：明日'));
+  const r=el('div','row'),nx=el('button','btn','次へ'),ai=aiBtn(d,c,j.ok?null:you);nx.onclick=next;r.append(nx,ai);
+  if(!j.ok&&you){const fx=el('button','btn g s','合っていたので正解にする');let arm=false;
+    fx.onclick=()=>{if(!arm){arm=true;fx.textContent='AIで確認しましたか？もう一度押すと別解に登録';return}
+      S.cards[c.id]=snap.card;if(!snap.card)delete S.cards[c.id];S.today.newN=snap.newN;day().c=snap.c;S.log.splice(0,S.log.length-snap.log);S.today.ids=snap.ids;
+      const i=Q.indexOf(c);if(i>=0)Q.splice(i,1);reQ.delete(c.id);(S.alts[c.id]=S.alts[c.id]||[]).push(you);
+      const st2=schedule(c,true);save();hero();showRes(c,{ok:true},you,st2,ui,snap);res.querySelector('.vd').textContent='○ 別解として登録しました'};r.append(fx)}
+  d.append(r);res.append(d);if(+S.set.auto)say(j.ok?(norm(c.en)===norm(you)?c.en:you):j.target);nx.focus({preventScroll:true})}
+
+/* ---------- 書き出し ---------- */
+function recall(){const b=$('rc');b.textContent='';roll();const ids=S.today.ids.filter(id=>BY[id]);
+  if(!ids.length){b.append(el('p','empty','今日はまだ練習していません。練習タブで数問やってから、ここで書き出します。'));return}
+  const s=el('div','slip');s.append(el('div','tag',`今日練習したフレーズ：${ids.length}個（中身は伏せています）`));
+  const ta=el('textarea');ta.style.minHeight='170px';ta.placeholder='1行に1フレーズ。思い出せた英語を全部';ta.setAttribute('aria-label','思い出した英語');ta.autocapitalize='off';ta.spellcheck=false;
+  const msg=el('div','part'),r=el('div','row'),ck=el('button','btn','答え合わせ');r.append(ck,micBtn(ta,msg));const out=el('div');s.append(ta,msg,r,out);b.append(s);
+  ck.onclick=()=>{stopListen();const lines=ta.value.split(/[\n.?!]+/).map(norm).filter(Boolean);if(!lines.length){msg.textContent='1つでも書いてから。';return}
+    const sim=(x,y)=>{const A=x.split(' '),B=new Set(y.split(' '));let i=0;A.forEach(w=>{if(B.has(w))i++});return i/Math.max(A.length,B.size)};
+    const got=[],miss=[];ids.forEach(id=>{const c=BY[id];(lines.some(l=>answers(c).some(a=>sim(l,norm(a))>=.75))?got:miss).push(c)});
+    out.textContent='';const d=el('div','res');d.append(el('div','vd '+(miss.length?'ng':'ok'),`思い出せた ${got.length} / ${ids.length}`+(miss.length?`（直された +${miss.length}）`:'')));
+    const ul=el('ul','ls');miss.forEach(c=>{const li=el('li');li.append(el('span','gone','✕ '+c.ja));const n=el('div','nat');n.style.fontSize='16px';n.append(el('span','',c.en),spk(c.en));li.append(n);ul.append(li)});
+    got.forEach(c=>ul.append(el('li','','○ '+c.en)));d.append(ul);
+    if(miss.length){d.append(el('p','note','✕のフレーズは明日の練習に入れました。'));const now=Date.now(),tm=sod()+DAY;
+      miss.forEach(c=>{const st=S.cards[c.id];if(st){st.d=Math.min(st.d,tm);st.b=Math.min(st.b,1)}S.log.unshift({t:now,ja:'書き出し：'+c.ja,w:'（思い出せず）',r:c.en})});
+      day().c+=miss.length;S.log=S.log.slice(0,500);save();hero()}
+    out.append(d);ck.hidden=true;ta.readOnly=true}}
+
+/* ---------- 一覧 ---------- */
+let lsF='all',hideEn=false;
+function list(){const ch=$('lsc');ch.textContent='';[['all','すべて'],...SC.map(s=>[s.k,s.n])].forEach(([k,n])=>{const b=el('button','chip',n);b.setAttribute('aria-pressed',k===lsF);b.onclick=()=>{lsF=k;list()};ch.append(b)});
+  const ul=$('lst');ul.textContent='';const items=BANK.filter(c=>lsF==='all'||c.s===lsF);let m=0;
+  items.forEach(c=>{const st=S.cards[c.id],li=el('li','ph'),cls=!st?'':st.b>=3?'m':'l';if(cls==='m')m++;
+    const j=el('div');j.append(el('span','dot '+cls),document.createTextNode(c.ja));const e=el('div','e'+(hideEn?' hide':''),c.en);if(hideEn){e.title='タップで表示';e.onclick=()=>e.classList.remove('hide')}
+    const bt=el('div','bt');bt.append(spk(c.en));const a=el('button','btn g s','AI');a.setAttribute('aria-label','AIに聞く');a.onclick=()=>aiPanel(li,c,null);bt.append(a);li.append(j,bt,e);ul.append(li)});
+  $('lsn').textContent=`${items.length}フレーズ ／ 赤：練習中　青：1週間以上覚えている`;$('hideEn').setAttribute('aria-pressed',hideEn);$('hideEn').textContent=hideEn?'英語を表示':'英語を隠す'}
+$('hideEn').onclick=()=>{hideEn=!hideEn;list()};
+
+/* ---------- 記録 ---------- */
+let lgN=30;
+function logv(){roll();let wk=0;for(let i=0;i<7;i++)wk+=(S.days[dk(sod()-i*DAY)]||{c:0}).c;const mast=Object.values(S.cards).filter(c=>c.b>=3).length;
+  const st=$('st');st.textContent='';[[wk,'今週 直された'],[S.log.length,'これまで 直された'],[mast,'1週間以上 覚えている']].forEach(([n,l])=>{const d=el('div');d.append(el('b','',n),el('span','',l));st.append(d)});
+  const ul=$('lg');ul.textContent='';if(!S.log.length)ul.append(el('li','empty','まだ記録がありません。最初の1回は、練習タブで間違えることから。'));
+  S.log.slice(0,lgN).forEach(x=>{const li=el('li'),d=new Date(x.t);li.append(el('time','',`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}　${x.ja}`));
+    const p=el('div');if(x.w)p.append(el('s','',x.w),' → ');p.append(el('b','',x.r));li.append(p);ul.append(li)});$('more').hidden=S.log.length<=lgN}
+$('more').onclick=()=>{lgN+=50;logv()};
+
+/* ---------- 設定 ---------- */
+function fillVoices(){const s=$('sVoice');if(!s)return;const v=S.set.voice;s.textContent='';s.append(new Option('おまかせ',''));
+  voices.slice().sort((a,b)=>a.lang.localeCompare(b.lang)||a.name.localeCompare(b.name)).forEach(x=>s.append(new Option(`${x.name}（${x.lang}）`,x.voiceURI)));s.value=v;if(s.value!==v)s.value=''}
+function settings(){$('sNew').value=String(S.set.newPD);$('sRate').value=String(S.set.rate);$('sAuto').value=String(S.set.auto);$('sGoal').value=S.set.goal;fillVoices();
+  const w=$('sScn');w.textContent='';SC.forEach(s=>{const b=el('button','chip',s.n);b.setAttribute('aria-pressed',S.set.scenes.includes(s.k));
+    b.onclick=()=>{const on=S.set.scenes.includes(s.k);if(on&&S.set.scenes.length===1)return;S.set.scenes=on?S.set.scenes.filter(k=>k!==s.k):[...S.set.scenes,s.k];save();settings();buildQ();if(!cur)next()};w.append(b)})}
+$('sNew').onchange=e=>{S.set.newPD=+e.target.value;save();buildQ();next()};
+$('sRate').onchange=e=>{S.set.rate=+e.target.value;save()};
+$('sAuto').onchange=e=>{S.set.auto=+e.target.value;save()};
+$('sVoice').onchange=e=>{S.set.voice=e.target.value;save();say('Hello! Nice to meet you.')};
+$('tVoice').onclick=()=>say('Hello! Nice to meet you.');
+$('sGoal').onchange=e=>{const v=Math.round(+e.target.value);if(v>=5&&v<=500){S.set.goal=v;save();hero()}};
+$('exp').onclick=()=>{const b=new Blob([JSON.stringify(S)],{type:'application/json'}),a=el('a');a.href=URL.createObjectURL(b);a.download='naosare-backup-'+dk()+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);$('bkMsg').textContent='書き出しました。ファイルアプリなどに保存されます。'};
+$('imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(!o||typeof o!=='object'||!o.cards)throw 0;S=Object.assign(fresh(),o);S.set=Object.assign(fresh().set,o.set||{});roll();save();buildQ();next();hero();settings();$('bkMsg').textContent='読み込みました。'}catch(_){$('bkMsg').textContent='このファイルは読み込めませんでした。'}e.target.value=''};
+let rsArm=false;$('reset').onclick=()=>{const b=$('reset');if(!rsArm){rsArm=true;b.textContent='本当に消す？（もう一度押す）';b.classList.add('r');return}
+  const keep=S.set;S=fresh();S.set=keep;S.tut=1;roll();save();rsArm=false;b.textContent='記録をすべて消す';b.classList.remove('r');reQ.clear();buildQ();next();hero()};
+
+/* ---------- チュートリアル ---------- */
+let tStep=0;
+const STEPS=[
+ {h:'ようこそ。ここでは「直された回数」を数えます',b:p=>{p.append(el('p','','語学は、勉強した時間ではなく「間違いを直された回数」で上達します。このアプリは、その回数を増やすための練習帳です。'));
+   const u=el('ul');['選択肢は出ません。自分で思い出して、英語で書くか話す','お手本と違えば×。どこが違ったかが赤で出ます','×は「直された1回」。上の「正」の字が増えていきます','日常でよく使う300フレーズ、12の場面'].forEach(t=>u.append(el('li','',t)));p.append(u)}},
+ {h:'練習の流れ',b:p=>{const o=el('ol');['日本語の文を見る','見ないで英語を書く（または話す）','「答え合わせ」を押す','×なら、赤いところだけ覚え直す。お手本を聞いて口に出す','「次へ」。×の問題は少しあとにもう一度出ます'].forEach(t=>o.append(el('li','',t)));p.append(o);
+   const x=el('div','box');x.append(el('div','note','例：「お会計をお願いします。」'));const g=el('div','cmp');const df=diff('Can I get a bill','Can I get the check?');g.append(el('span','','あなた'),el('span'),el('span','','お手本'),el('span'));g.children[1].append(df.you);g.children[3].append(df.target);x.append(g);p.append(x);
+   p.append(el('p','note','大文字・小文字、句読点、I\'m と I am、please の有無、7 と seven の違いは気にしなくて大丈夫です。'))}},
+ {h:'声で答える（マイクのテスト）',b:p=>{p.append(el('p','','マイクを押して「Nice to meet you.」と英語で言ってみてください。初回は許可を求められるので「許可」を押します。'));
+   const ta=el('textarea');ta.style.minHeight='64px';ta.placeholder='ここに聞き取った英語が入ります';ta.setAttribute('aria-label','マイクのテスト');const msg=el('div','part');const r=el('div','row');r.append(micBtn(ta,msg));
+   const chk=el('button','btn g s','判定してみる');const ok=el('span');chk.onclick=()=>{const v=norm(ta.value);ok.className=v==='nice to meet you'?'okk':'ngg';ok.textContent=v==='nice to meet you'?'○ 聞き取れました':v?'違う言葉になりました。もう一度':'まだ何も入っていません'};r.append(chk,ok);p.append(ta,msg,r);
+   if(!SR)msg.textContent='このブラウザではマイクボタンが使えません。下の「キーボードの音声入力」を使ってください。';
+   const x=el('div','box');x.append(el('b','','動かないときは、キーボードの音声入力でもOK'));const o=el('ol');['入力欄をタップし、地球儀マークで英語キーボードに切り替える','キーボードのマイクを押して英語で話す（日本語キーボードだとカタカナになります）'].forEach(t=>o.append(el('li','',t)));x.append(o);
+   x.append(el('p','note','iPhoneでマイクボタンが動かないときは「使い方・設定」の「うまく動かないとき」を見てください。LINEなどアプリの中で開いている場合は、Safariで開き直してください。'));p.append(x)}},
+ {h:'英語の読み上げ（音のテスト）',b:p=>{p.append(el('p','','スピーカーを押すと、お手本を英語で読み上げます。今ためしてみてください。'));
+   const n=el('div','nat');n.append(el('span','','Hello! Nice to meet you.'),spk('Hello! Nice to meet you.'));p.append(n);
+   if(!TTS)p.append(el('p','ngg','このブラウザは読み上げに対応していません。'));
+   const r=el('div','row');const sel=el('select');sel.setAttribute('aria-label','読み上げの速さ');[['0.7','ゆっくり'],['0.85','少しゆっくり'],['1','ふつう']].forEach(([v,t])=>sel.append(new Option(t,v)));sel.value=String(S.set.rate);
+   sel.onchange=()=>{S.set.rate=+sel.value;save();settings();say('Hello! Nice to meet you.')};r.append(el('span','note','速さ'),sel);p.append(r);
+   const u=el('ul');['音が出ないときは、マナーモードを解除して音量を上げる','声は「使い方・設定」で変えられます。iPhoneは 設定 → アクセシビリティ → 読み上げコンテンツ → 声 → 英語 で、より自然な声をダウンロードできます'].forEach(t=>u.append(el('li','note',t)));p.append(u)}},
+ {h:'わからないときは、自分のAIに聞く',b:p=>{p.append(el('p','','このアプリはAIを使わず、お手本と同じかどうかで判定します。だから正しい別の言い方でも×になることがあります。'));
+   const u=el('ul');['答え合わせのあとの「AIに聞く」を押すと、質問文がコピーされます','ChatGPT・Gemini・Claudeなど、ふだんのAIに貼り付けるだけ','「自分の言い方でも通じる？」「なぜこの言い回し？」がわかります','AIに「通じる」と言われたら「合っていたので正解にする」で別解に登録。次から正解になります'].forEach(t=>u.append(el('li','',t)));p.append(u)}},
+ {h:'毎日の進め方（10〜15分）',b:p=>{const o=el('ol');['練習：新しい5個＋復習','書き出し：最後に何も見ずに今日のフレーズを書く','記録：今週の「直された回数」を見る'].forEach(t=>o.append(el('li','',t)));p.append(o);
+   p.append(el('p','','正解するほど、明日 → 3日後 → 1週間後…と忘れかけたころに出てきます。×が多い日ほど、ちゃんと練習できた日です。'));
+   p.append(el('p','note','記録はこの端末のブラウザに保存されます。この説明は「使い方・設定」からいつでも見られます。'))}}
+];
+function tut(open){const t=$('tut'),p=$('tutP');if(open===false){t.hidden=true;stopListen();S.tut=1;save();return}t.hidden=false;p.textContent='';
+  const ds=el('div','dots');STEPS.forEach((_,i)=>ds.append(el('i',i===tStep?'on':'')));const st=STEPS[tStep];const h=el('h2','',st.h);h.id='tutH';
+  const body=el('div');st.b(body);const nv=el('div','tnav'),l=el('div','row'),rr=el('div','row');l.style.margin=rr.style.margin='0';
+  const sk=el('button','btn g','閉じる');sk.onclick=()=>tut(false);l.append(sk);
+  if(tStep>0){const bk=el('button','btn g','戻る');bk.onclick=()=>{stopListen();tStep--;tut()};rr.append(bk)}
+  const nx=el('button','btn',tStep===STEPS.length-1?'はじめる':'次へ');nx.onclick=()=>{stopListen();if(tStep===STEPS.length-1){tStep=0;tut(false);go('practice')}else{tStep++;tut()}};rr.append(nx);
+  nv.append(l,rr);p.append(el('div','note',`${tStep+1} / ${STEPS.length}`),ds,h,body,nv);p.scrollTop=0;nx.focus({preventScroll:true})}
+$('openTut').onclick=()=>{tStep=0;tut()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('tut').hidden)tut(false)});
+
+/* ---------- 画面切り替え ---------- */
+const V=['practice','recall','list','log','help'];
+function go(v){if(location.hash==='#'+v)route();else location.hash=v}
+function route(){stopListen();const h=location.hash.slice(1),v=V.includes(h)?h:'practice';
+  V.forEach(k=>{$('v-'+k).hidden=k!==v;document.querySelector(`nav a[href="#${k}"]`).toggleAttribute('aria-current',k===v)});
+  if(v==='recall')recall();if(v==='list')list();if(v==='log')logv();if(v==='help')settings();window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);
+if(!BANK.length)$('drill').append(el('p','empty','phrases.js が読み込めていません。index.html と同じ場所に phrases.js を置いてください。'));
+else{buildQ();next()}
+route();hero();if(!S.tut)tut();
+}
+</script>
+</body>
+</html>
